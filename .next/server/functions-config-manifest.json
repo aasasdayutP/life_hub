@@ -21,6 +21,21 @@
         "sin1"
       ]
     },
+    "/api/drinks": {
+      "regions": [
+        "sin1"
+      ]
+    },
+    "/api/drinks/[drink_uuid]": {
+      "regions": [
+        "sin1"
+      ]
+    },
+    "/api/drinks/[drink_uuid]/image": {
+      "regions": [
+        "sin1"
+      ]
+    },
     "/api/jobs": {
       "regions": [
         "sin1"
@@ -31,7 +46,32 @@
         "sin1"
       ]
     },
+    "/api/wallet/categories": {
+      "regions": [
+        "sin1"
+      ]
+    },
+    "/api/wallet/categories/[category_uuid]": {
+      "regions": [
+        "sin1"
+      ]
+    },
+    "/api/wallet/entries": {
+      "regions": [
+        "sin1"
+      ]
+    },
+    "/api/wallet/entries/[entry_uuid]": {
+      "regions": [
+        "sin1"
+      ]
+    },
     "/dashboard": {
+      "regions": [
+        "sin1"
+      ]
+    },
+    "/drinks": {
       "regions": [
         "sin1"
       ]
@@ -47,6 +87,11 @@
       ]
     },
     "/jobs/new": {
+      "regions": [
+        "sin1"
+      ]
+    },
+    "/wallet": {
       "regions": [
         "sin1"
       ]
