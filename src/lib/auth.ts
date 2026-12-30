@@ -7,7 +7,8 @@ import { cache } from "react";
 import { decryptSessionToken, encryptSessionToken } from "./session-token";
 
 const SESSION_COOKIE_NAME = "lifehub_session";
-const SESSION_DAYS = 30;
+const SESSION_DAYS = 1;
+const REMEMBER_ME_DAYS = 30;
 
 export async function hashPassword(password: string) {
   return bcrypt.hash(password, 10);
@@ -21,19 +22,33 @@ export async function verifyPassword(password: string, hashedPassword: string) {
   return bcrypt.compare(password, hashedPassword);
 }
 
-export async function createSession(user: {
-  user_id: number;
-  user_uuid: string;
-}) {
+export async function createSession(
+  user: {
+    user_id: number;
+    user_uuid: string;
+  },
+  rememberMe = false
+) {
   const tokenHash = crypto.randomBytes(32).toString("hex");
 
   const expiresAt = new Date();
-  expiresAt.setDate(expiresAt.getDate() + SESSION_DAYS);
+  expiresAt.setDate(
+    expiresAt.getDate() + (rememberMe ? REMEMBER_ME_DAYS : SESSION_DAYS)
+  );
+
+  // ลบ session ของ user นี้ที่หมดอายุหรือ logout ไปแล้ว
+  await prisma.sessions.deleteMany({
+    where: {
+      user_id: user.user_id,
+      OR: [{ expires_at: { lte: new Date() } }, { deleted_at: { not: null } }],
+    },
+  });
 
   const session = await prisma.sessions.create({
     data: {
       user_id: user.user_id,
       token_hash: tokenHash,
+      remember_me: rememberMe,
       expires_at: expiresAt,
     },
     select: {
@@ -56,7 +71,8 @@ export async function createSession(user: {
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
-    expires: expiresAt,
+    // ไม่ใส่ expires = cookie หายเมื่อปิดเบราว์เซอร์
+    ...(rememberMe ? { expires: expiresAt } : {}),
   });
 }
 
@@ -98,6 +114,7 @@ export const getCurrentUser = cache(async () => {
           user_id: true,
           user_uuid: true,
           user_name: true,
+          display_name: true,
           email: true,
           role_id: true,
           is_active: true,

@@ -43,7 +43,8 @@ import { getCurrentUser } from "@/lib/auth";
  *                     user:
  *                       user_id: 1
  *                       user_uuid: 6f1f01b4-3a8b-49a1-b8e0-5d68001f6ef1
- *                       user_name: Captain
+ *                       user_name: captain
+ *                       display_name: Captain
  *                       email: captain@example.com
  *                       role: user
  *       401:
@@ -84,6 +85,7 @@ export async function GET() {
         user_id: user.user_id,
         user_uuid: user.user_uuid,
         user_name: user.user_name,
+        display_name: user.display_name,
         email: user.email,
         role: user.roles.role_name,
       },

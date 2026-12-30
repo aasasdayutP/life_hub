@@ -23,12 +23,44 @@
   },
   "dynamicRoutes": [
     {
+      "page": "/api/drinks/[drink_uuid]",
+      "regex": "^/api/drinks/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPdrink_uuid": "nxtPdrink_uuid"
+      },
+      "namedRegex": "^/api/drinks/(?<nxtPdrink_uuid>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/api/drinks/[drink_uuid]/image",
+      "regex": "^/api/drinks/([^/]+?)/image(?:/)?$",
+      "routeKeys": {
+        "nxtPdrink_uuid": "nxtPdrink_uuid"
+      },
+      "namedRegex": "^/api/drinks/(?<nxtPdrink_uuid>[^/]+?)/image(?:/)?$"
+    },
+    {
       "page": "/api/jobs/[job_uuid]",
       "regex": "^/api/jobs/([^/]+?)(?:/)?$",
       "routeKeys": {
         "nxtPjob_uuid": "nxtPjob_uuid"
       },
       "namedRegex": "^/api/jobs/(?<nxtPjob_uuid>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/api/wallet/categories/[category_uuid]",
+      "regex": "^/api/wallet/categories/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPcategory_uuid": "nxtPcategory_uuid"
+      },
+      "namedRegex": "^/api/wallet/categories/(?<nxtPcategory_uuid>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/api/wallet/entries/[entry_uuid]",
+      "regex": "^/api/wallet/entries/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPentry_uuid": "nxtPentry_uuid"
+      },
+      "namedRegex": "^/api/wallet/entries/(?<nxtPentry_uuid>[^/]+?)(?:/)?$"
     },
     {
       "page": "/jobs/[job_uuid]",
@@ -83,16 +115,46 @@
       "namedRegex": "^/api/auth/register(?:/)?$"
     },
     {
+      "page": "/api/drinks",
+      "regex": "^/api/drinks(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/drinks(?:/)?$"
+    },
+    {
       "page": "/api/jobs",
       "regex": "^/api/jobs(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/api/jobs(?:/)?$"
     },
     {
+      "page": "/api/wallet/categories",
+      "regex": "^/api/wallet/categories(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/wallet/categories(?:/)?$"
+    },
+    {
+      "page": "/api/wallet/entries",
+      "regex": "^/api/wallet/entries(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/wallet/entries(?:/)?$"
+    },
+    {
+      "page": "/api-docs",
+      "regex": "^/api\\-docs(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api\\-docs(?:/)?$"
+    },
+    {
       "page": "/dashboard",
       "regex": "^/dashboard(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/dashboard(?:/)?$"
+    },
+    {
+      "page": "/drinks",
+      "regex": "^/drinks(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/drinks(?:/)?$"
     },
     {
       "page": "/favicon.ico",
@@ -123,6 +185,12 @@
       "regex": "^/register(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/register(?:/)?$"
+    },
+    {
+      "page": "/wallet",
+      "regex": "^/wallet(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/wallet(?:/)?$"
     }
   ],
   "dataRoutes": [],

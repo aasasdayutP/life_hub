@@ -2,6 +2,7 @@ export const runtime = "nodejs";
 export const preferredRegion = "sin1";
 
 import { apiError, apiSuccess } from "@/lib/api-response";
+import { getString, readJsonObject } from "@/lib/request";
 import { registerUser } from "@/services/auth.service";
 
 /**
@@ -26,6 +27,13 @@ import { registerUser } from "@/services/auth.service";
  *             properties:
  *               user_name:
  *                 type: string
+ *                 maxLength: 255
+ *                 description: Used to log in. Must be unique, case-insensitive.
+ *                 example: captain
+ *               display_name:
+ *                 type: string
+ *                 maxLength: 255
+ *                 description: Name shown in the app. May be shared. Defaults to user_name when blank.
  *                 example: Captain
  *               email:
  *                 type: string
@@ -40,7 +48,8 @@ import { registerUser } from "@/services/auth.service";
  *             register:
  *               summary: Register request
  *               value:
- *                 user_name: Captain
+ *                 user_name: captain
+ *                 display_name: Captain
  *                 email: captain@example.com
  *                 password: password123
  *     responses:
@@ -73,7 +82,8 @@ import { registerUser } from "@/services/auth.service";
  *                     user:
  *                       user_id: 1
  *                       user_uuid: 6f1f01b4-3a8b-49a1-b8e0-5d68001f6ef1
- *                       user_name: Captain
+ *                       user_name: captain
+ *                       display_name: Captain
  *                       email: captain@example.com
  *                       role_id: 1
  *                       created_at: 2026-08-04T03:00:00.000Z
@@ -99,8 +109,13 @@ import { registerUser } from "@/services/auth.service";
  *                 value:
  *                   success: false
  *                   message: รหัสผ่านต้องยาวอย่างน้อย 8 ตัวอักษร
+ *               invalidEmail:
+ *                 summary: Invalid email format
+ *                 value:
+ *                   success: false
+ *                   message: รูปแบบอีเมลไม่ถูกต้อง
  *       409:
- *         description: Email already exists
+ *         description: Email or username already exists
  *         content:
  *           application/json:
  *             schema:
@@ -111,6 +126,11 @@ import { registerUser } from "@/services/auth.service";
  *                 value:
  *                   success: false
  *                   message: อีเมลนี้ถูกใช้งานแล้ว
+ *               userNameUsed:
+ *                 summary: Duplicate username response
+ *                 value:
+ *                   success: false
+ *                   message: Username นี้ถูกใช้งานแล้ว
  *       500:
  *         description: Internal server error
  *         content:
@@ -134,6 +154,7 @@ export async function POST(request: Request) {
 
     const result = await registerUser({
       user_name: getString(body, "user_name"),
+      display_name: getString(body, "display_name"),
       email: getString(body, "email"),
       password: getString(body, "password"),
     });
@@ -152,24 +173,4 @@ export async function POST(request: Request) {
     console.error("REGISTER_ERROR", error);
     return apiError("สมัครสมาชิกไม่สำเร็จ", 500);
   }
-}
-
-async function readJsonObject(request: Request) {
-  try {
-    const body: unknown = await request.json();
-
-    if (!body || typeof body !== "object" || Array.isArray(body)) {
-      return null;
-    }
-
-    return body as Record<string, unknown>;
-  } catch {
-    return null;
-  }
-}
-
-function getString(body: Record<string, unknown>, key: string) {
-  const value = body[key];
-
-  return typeof value === "string" ? value : "";
 }

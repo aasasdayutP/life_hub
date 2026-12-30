@@ -5,7 +5,7 @@ export function getApiDocs() {
 
   const servers = [
     {
-      url: "http://localhost:3000",
+      url: "http://localhost:3050",
       description: "Local development",
     },
     ...(productionUrl
@@ -55,7 +55,7 @@ export function getApiDocs() {
           },
           AuthLoginUser: {
             type: "object",
-            required: ["user_id", "user_uuid", "user_name", "email", "role_id"],
+            required: ["user_id", "user_uuid", "user_name", "display_name", "email", "role_id"],
             properties: {
               user_id: { type: "integer", example: 1 },
               user_uuid: {
@@ -63,7 +63,8 @@ export function getApiDocs() {
                 format: "uuid",
                 example: "6f1f01b4-3a8b-49a1-b8e0-5d68001f6ef1",
               },
-              user_name: { type: "string", example: "Captain" },
+              user_name: { type: "string", example: "captain" },
+              display_name: { type: "string", example: "Captain" },
               email: {
                 type: "string",
                 format: "email",
@@ -78,6 +79,7 @@ export function getApiDocs() {
               "user_id",
               "user_uuid",
               "user_name",
+              "display_name",
               "email",
               "role_id",
               "created_at",
@@ -89,7 +91,8 @@ export function getApiDocs() {
                 format: "uuid",
                 example: "6f1f01b4-3a8b-49a1-b8e0-5d68001f6ef1",
               },
-              user_name: { type: "string", example: "Captain" },
+              user_name: { type: "string", example: "captain" },
+              display_name: { type: "string", example: "Captain" },
               email: {
                 type: "string",
                 format: "email",
@@ -105,7 +108,7 @@ export function getApiDocs() {
           },
           AuthMeUser: {
             type: "object",
-            required: ["user_id", "user_uuid", "user_name", "email", "role"],
+            required: ["user_id", "user_uuid", "user_name", "display_name", "email", "role"],
             properties: {
               user_id: { type: "integer", example: 1 },
               user_uuid: {
@@ -113,13 +116,89 @@ export function getApiDocs() {
                 format: "uuid",
                 example: "6f1f01b4-3a8b-49a1-b8e0-5d68001f6ef1",
               },
-              user_name: { type: "string", example: "Captain" },
+              user_name: { type: "string", example: "captain" },
+              display_name: { type: "string", example: "Captain" },
               email: {
                 type: "string",
                 format: "email",
                 example: "captain@example.com",
               },
               role: { type: "string", example: "user" },
+            },
+          },
+          Drink: {
+            type: "object",
+            required: [
+              "drink_uuid",
+              "drink_name",
+              "brand",
+              "drink_type",
+              "abv",
+              "price",
+              "place",
+              "tags",
+              "description",
+              "rating",
+              "image_url",
+              "created_at",
+              "updated_at",
+            ],
+            properties: {
+              drink_uuid: { type: "string", format: "uuid" },
+              drink_name: { type: "string", example: "Iced Latte" },
+              brand: { type: "string", nullable: true },
+              drink_type: { type: "string", nullable: true, example: "IPA" },
+              abv: { type: "number", nullable: true, example: 5.5 },
+              price: { type: "number", nullable: true, example: 120 },
+              place: { type: "string", nullable: true },
+              tags: {
+                type: "array",
+                items: { type: "string" },
+                example: ["bitter", "citrus"],
+              },
+              description: { type: "string", nullable: true },
+              rating: { type: "integer", minimum: 1, maximum: 5, example: 5 },
+              image_url: { type: "string", nullable: true },
+              created_at: { type: "string", format: "date-time" },
+              updated_at: { type: "string", format: "date-time" },
+            },
+          },
+          WalletCategory: {
+            type: "object",
+            required: ["category_uuid", "entry_type", "category_name", "icon"],
+            properties: {
+              category_uuid: { type: "string", format: "uuid" },
+              entry_type: { type: "string", enum: ["income", "expense"] },
+              category_name: { type: "string", example: "อาหาร" },
+              icon: { type: "string", example: "🍚" },
+            },
+          },
+          WalletCategoryInput: {
+            type: "object",
+            properties: {
+              entry_type: { type: "string", enum: ["income", "expense"] },
+              category_name: { type: "string", maxLength: 50, example: "อาหาร" },
+              icon: { type: "string", maxLength: 16, example: "🍚" },
+            },
+          },
+          WalletEntry: {
+            type: "object",
+            required: ["entry_uuid", "amount", "entry_date", "note", "category"],
+            properties: {
+              entry_uuid: { type: "string", format: "uuid" },
+              amount: { type: "number", example: 60 },
+              entry_date: { type: "string", format: "date" },
+              note: { type: "string", nullable: true, example: "ข้าวมันไก่" },
+              category: { $ref: "#/components/schemas/WalletCategory" },
+            },
+          },
+          WalletEntryInput: {
+            type: "object",
+            properties: {
+              amount: { type: "number", minimum: 0.01, example: 60 },
+              entry_date: { type: "string", format: "date" },
+              note: { type: "string", nullable: true, maxLength: 255 },
+              category_uuid: { type: "string", format: "uuid" },
             },
           },
           JobStatusName: {

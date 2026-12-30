@@ -3,6 +3,7 @@ export const preferredRegion = "sin1";
 import { apiError, apiSuccess } from "@/lib/api-response";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { isUuid, parseDate, readJsonObject } from "@/lib/request";
 
 type RouteContext = {
   params: Promise<{
@@ -129,6 +130,10 @@ export async function GET(_request: Request, { params }: RouteContext) {
     }
 
     const { job_uuid } = await params;
+
+    if (!isUuid(job_uuid)) {
+      return apiError("ไม่พบงานนี้", 404);
+    }
 
     const job = await prisma.jobs.findFirst({
       where: {
@@ -286,6 +291,21 @@ export async function GET(_request: Request, { params }: RouteContext) {
  *                 value:
  *                   success: false
  *                   message: ชื่องานห้ามว่าง
+ *               invalidJson:
+ *                 summary: Invalid JSON
+ *                 value:
+ *                   success: false
+ *                   message: รูปแบบ JSON ไม่ถูกต้อง
+ *               tooLong:
+ *                 summary: Text too long
+ *                 value:
+ *                   success: false
+ *                   message: ชื่องานและรายละเอียดสั้นต้องไม่เกิน 255 ตัวอักษร
+ *               invalidDate:
+ *                 summary: Invalid date
+ *                 value:
+ *                   success: false
+ *                   message: รูปแบบวันที่ไม่ถูกต้อง
  *               missingStatus:
  *                 summary: Unknown status response
  *                 value:
@@ -337,7 +357,16 @@ export async function PATCH(request: Request, { params }: RouteContext) {
     }
 
     const { job_uuid } = await params;
-    const body = await request.json();
+
+    if (!isUuid(job_uuid)) {
+      return apiError("ไม่พบงานนี้", 404);
+    }
+
+    const body = await readJsonObject(request);
+
+    if (!body) {
+      return apiError("รูปแบบ JSON ไม่ถูกต้อง", 400);
+    }
 
     const existingJob = await prisma.jobs.findFirst({
       where: {
@@ -356,6 +385,27 @@ export async function PATCH(request: Request, { params }: RouteContext) {
 
     if (jobName !== undefined && !jobName) {
       return apiError("ชื่องานห้ามว่าง", 400);
+    }
+
+    const description =
+      body.description === undefined
+        ? undefined
+        : String(body.description || "").trim() || null;
+
+    if ((jobName?.length ?? 0) > 255 || (description?.length ?? 0) > 255) {
+      return apiError("ชื่องานและรายละเอียดสั้นต้องไม่เกิน 255 ตัวอักษร", 400);
+    }
+
+    const startDate = parseDate(body.start_date);
+    const dueDate = parseDate(body.due_date);
+    const notifyAt = parseDate(body.notify_at);
+
+    if (
+      startDate === undefined ||
+      dueDate === undefined ||
+      notifyAt === undefined
+    ) {
+      return apiError("รูปแบบวันที่ไม่ถูกต้อง", 400);
     }
 
     const statusName =
@@ -398,11 +448,7 @@ export async function PATCH(request: Request, { params }: RouteContext) {
       },
       data: {
         ...(jobName !== undefined ? { job_name: jobName } : {}),
-        ...(body.description !== undefined
-          ? {
-              description: String(body.description || "").trim() || null,
-            }
-          : {}),
+        ...(description !== undefined ? { description } : {}),
         ...(body.detail !== undefined
           ? {
               detail: String(body.detail || "").trim() || null,
@@ -410,17 +456,17 @@ export async function PATCH(request: Request, { params }: RouteContext) {
           : {}),
         ...(body.start_date !== undefined
           ? {
-              start_date: toDateOrNull(String(body.start_date || "")),
+              start_date: startDate,
             }
           : {}),
         ...(body.due_date !== undefined
           ? {
-              due_date: toDateOrNull(String(body.due_date || "")),
+              due_date: dueDate,
             }
           : {}),
         ...(body.notify_at !== undefined
           ? {
-              notify_at: toDateOrNull(String(body.notify_at || "")),
+              notify_at: notifyAt,
             }
           : {}),
         ...(statusId !== undefined ? { status_id: statusId } : {}),
@@ -536,6 +582,10 @@ export async function DELETE(_request: Request, { params }: RouteContext) {
 
     const { job_uuid } = await params;
 
+    if (!isUuid(job_uuid)) {
+      return apiError("ไม่พบงานนี้", 404);
+    }
+
     const existingJob = await prisma.jobs.findFirst({
       where: {
         job_uuid,
@@ -566,16 +616,4 @@ export async function DELETE(_request: Request, { params }: RouteContext) {
     console.error("DELETE_JOB_ERROR", error);
     return apiError("ลบงานไม่สำเร็จ", 500);
   }
-}
-
-function toDateOrNull(value: string) {
-  if (!value) return null;
-
-  const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) {
-    return null;
-  }
-
-  return date;
 }

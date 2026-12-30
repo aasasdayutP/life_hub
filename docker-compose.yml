@@ -1,6 +1,7 @@
 services:
   db:
     image: postgres:16
+    container_name: life-hub-db
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
@@ -12,3 +13,4 @@ services:
     
 volumes:
   postgres_data:
+  
